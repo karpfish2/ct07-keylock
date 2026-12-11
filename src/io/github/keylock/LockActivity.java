@@ -127,6 +127,7 @@ public class LockActivity extends Activity {
             }
         });
         MouseMode.removeSelf(this);
+        Lock.holdEndButton(this);
     }
 
     /** Перенести «Сейчас играет» в LockView и, пока играет, обновлять полосу раз в секунду. */
@@ -240,6 +241,7 @@ public class LockActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        Lock.holdEndButton(this);
         IntentFilter f = new IntentFilter(Intent.ACTION_TIME_TICK);
         f.addAction(Intent.ACTION_TIME_CHANGED);
         f.addAction(Intent.ACTION_TIMEZONE_CHANGED);
@@ -268,8 +270,6 @@ public class LockActivity extends Activity {
 
     @Override
     protected void onDestroy() {
-        // Закрыли не через разблокировку (такого быть не должно) — всё равно вернуть красной кнопке Home.
-        if (!unlocking) Lock.releaseEndButton(this);
         worker.quit();
         super.onDestroy();
     }

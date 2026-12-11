@@ -27,8 +27,6 @@ public class LockService extends Service {
     @Override
     public void onCreate() {
         super.onCreate();
-        // Процесс только что стартовал: LockActivity точно не показана, вернуть красной кнопке её поведение.
-        Lock.releaseEndButton(this);
         MouseMode.removeSelf(this);
         KeyguardManager km = (KeyguardManager) getSystemService(KEYGUARD_SERVICE);
         @SuppressWarnings("deprecation")
@@ -38,11 +36,18 @@ public class LockService extends Service {
         IntentFilter f = new IntentFilter(Intent.ACTION_SCREEN_OFF);
         f.setPriority(IntentFilter.SYSTEM_HIGH_PRIORITY);
         registerReceiver(screenOff, f);
+        // Процесс перезапустился, пока экран был заблокирован: замок нужно показать снова.
+        if (Lock.isLocked(this)) Lock.lock(this);
     }
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        if (intent != null && ACTION_LOCK.equals(intent.getAction())) Lock.lock(this);
+        if (intent != null && ACTION_LOCK.equals(intent.getAction())) {
+            Lock.lock(this);
+        } else if (Lock.isLocked(this)) {
+            // START_STICKY после смерти процесса приходит с null intent; при обновлении — без action.
+            Lock.lock(this);
+        }
         return START_STICKY;
     }
 

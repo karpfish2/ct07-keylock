@@ -22,6 +22,8 @@ import java.util.List;
 final class Lock {
     private static final String END = "end_button_behavior";
     private static final int END_SLEEP = 2;
+    /** Persisted-признак активной блокировки: переживает смерть процесса и обновление APK. */
+    private static final String LOCKED = "locked";
 
     /**
      * Экраны, которые сами показываются поверх блокировки (звонок, будильник, напоминание, flash-SMS).
@@ -56,6 +58,7 @@ final class Lock {
     }
 
     static void lock(Context c) {
+        prefs(c).edit().putBoolean(LOCKED, true).commit();
         holdEndButton(c);
         Intent i = new Intent(c, LockActivity.class)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION
@@ -63,8 +66,13 @@ final class Lock {
         c.startActivity(i);
     }
 
+    static boolean isLocked(Context c) {
+        return prefs(c).getBoolean(LOCKED, false);
+    }
+
     static void unlock(Activity a) {
         releaseEndButton(a);
+        prefs(a).edit().putBoolean(LOCKED, false).commit();
         a.finish();
         a.overridePendingTransition(0, 0);
     }
